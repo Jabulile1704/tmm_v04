@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/job_provider.dart';
 import '../utils/app_colors.dart';
+import 'brand_widgets.dart';
 
 class SearchFilters extends StatefulWidget {
   const SearchFilters({super.key});
@@ -72,88 +74,60 @@ class _SearchFiltersState extends State<SearchFilters> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       height: MediaQuery.of(context).size.height * 0.8,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         children: [
-          // Handle
           Container(
-            margin: const EdgeInsets.only(top: 8),
-            width: 40,
-            height: 4,
+            margin: const EdgeInsets.only(top: 10),
+            width: 36,
+            height: 5,
             decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
+              color: AppColors.divider,
+              borderRadius: BorderRadius.circular(3),
             ),
           ),
-
-          // Header
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Filter Jobs',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
+                Text('Filter jobs', style: textTheme.titleLarge),
+                const Spacer(),
                 TextButton(
                   onPressed: _clearFilters,
-                  child: const Text('Clear All'),
+                  child: const Text('Clear all'),
                 ),
               ],
             ),
           ),
-
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Location Filter
-                  const Text(
-                    'Location',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  _sectionLabel('Location'),
                   TextField(
                     controller: _locationController,
-                    decoration: InputDecoration(
-                      hintText: 'Enter location',
-                      prefixIcon: const Icon(Icons.location_on_outlined),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. Bloemfontein',
+                      prefixIcon: Icon(CupertinoIcons.location),
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
-                  // Job Type Filter
-                  const Text(
-                    'Job Type',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  _sectionLabel('Job type'),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 4,
+                    runSpacing: 8,
                     children: _jobTypes.map((type) {
                       final isSelected = _selectedJobType == type;
-                      return FilterChip(
+                      return ChoiceChip(
                         label: Text(
                           type
                               .split('-')
@@ -162,76 +136,86 @@ class _SearchFiltersState extends State<SearchFilters> {
                               .join(' '),
                         ),
                         selected: isSelected,
+                        showCheckmark: false,
                         onSelected: (selected) {
                           setState(() {
                             _selectedJobType = selected ? type : '';
                           });
                         },
-                        selectedColor: AppColors.primary.withOpacity(0.2),
-                        checkmarkColor: AppColors.primary,
+                        labelStyle: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: isSelected
+                              ? Colors.white
+                              : AppColors.textPrimary,
+                        ),
+                        selectedColor: AppColors.primary,
+                        backgroundColor: AppColors.surface,
+                        side: BorderSide(
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.divider,
+                        ),
+                        shape: const StadiumBorder(),
                       );
                     }).toList(),
                   ),
-
                   const SizedBox(height: 24),
-
-                  // Salary Range
-                  const Text(
-                    'Salary Range (R)',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  _sectionLabel('Salary range'),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: _minSalaryController,
                           keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            hintText: 'Min salary',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                          decoration: const InputDecoration(
+                            hintText: 'Min',
+                            prefixText: 'R ',
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: TextField(
                           controller: _maxSalaryController,
                           keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            hintText: 'Max salary',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                          decoration: const InputDecoration(
+                            hintText: 'Max',
+                            prefixText: 'R ',
                           ),
                         ),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 32),
                 ],
               ),
             ),
           ),
-
-          // Apply Button
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: PrimaryButton(
+                label: 'Apply filters',
                 onPressed: _applyFilters,
-                child: const Text('Apply Filters'),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _sectionLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
       ),
     );
   }

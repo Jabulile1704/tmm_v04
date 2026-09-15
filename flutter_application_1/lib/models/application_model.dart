@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../utils/app_colors.dart';
 
 class ApplicationModel {
   final String id;
@@ -165,15 +166,15 @@ class ApplicationModel {
   Color get statusColor {
     switch (status) {
       case 'pending':
-        return const Color(0xFFFF9800); // Orange
+        return AppColors.warning;
       case 'shortlisted':
-        return const Color(0xFF2196F3); // Blue
+        return AppColors.info;
       case 'rejected':
-        return const Color(0xFFF44336); // Red
+        return AppColors.error;
       case 'hired':
-        return const Color(0xFF4CAF50); // Green
+        return AppColors.success;
       default:
-        return const Color(0xFF757575); // Grey
+        return AppColors.textSecondary;
     }
   }
 }

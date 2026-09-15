@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
@@ -8,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/storage_service.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/brand_widgets.dart';
 import '../../widgets/change_password_dialog.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -278,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Delete'),
           ),
@@ -342,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
@@ -356,65 +358,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return true;
   }
 
+  void _handleBack() async {
+    final shouldPop = await _onWillPop();
+    if (shouldPop && mounted) {
+      // Check if we can pop, if not use go_router to navigate back
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      } else {
+        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+        final route =
+            authProvider.userType == 'job_seeker' ? '/home' : '/employer-home';
+        context.go(route);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    const gradient = LinearGradient(
-      colors: [Color(0xFFFF6B35), Color(0xFFFF8C42)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    );
-
     return PopScope(
       canPop: !_isEditing,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-
-        final shouldPop = await _onWillPop();
-        if (shouldPop && context.mounted) {
-          // Check if we can pop, if not use go_router to navigate back
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-          } else {
-            // Navigate to home using go_router
-            final authProvider =
-                Provider.of<AuthProvider>(context, listen: false);
-            final route = authProvider.userType == 'job_seeker'
-                ? '/home'
-                : '/employer-home';
-            context.go(route);
-          }
-        }
+        _handleBack();
       },
       child: Scaffold(
+        backgroundColor: AppColors.background,
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () async {
-              final shouldPop = await _onWillPop();
-              if (shouldPop && mounted) {
-                // Check if we can pop, if not use go_router to navigate back
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  // Navigate to home using go_router
-                  final authProvider =
-                      Provider.of<AuthProvider>(context, listen: false);
-                  final route = authProvider.userType == 'job_seeker'
-                      ? '/home'
-                      : '/employer-home';
-                  context.go(route);
-                }
-              }
-            },
+            tooltip: 'Back',
+            icon: const Icon(CupertinoIcons.back),
+            onPressed: _handleBack,
           ),
           title: const Text('Edit Profile'),
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(gradient: gradient),
-          ),
           actions: [
             if (!_isEditing)
               IconButton(
-                icon: const Icon(Icons.edit),
+                tooltip: 'Edit',
+                icon: const Icon(CupertinoIcons.pencil),
                 onPressed: () => setState(() => _isEditing = true),
               ),
             if (_isEditing)
@@ -423,9 +403,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   setState(() => _isEditing = false);
                   _loadUserData();
                 },
-                child:
-                    const Text('Cancel', style: TextStyle(color: Colors.white)),
+                child: const Text('Cancel'),
               ),
+            const SizedBox(width: 8),
           ],
         ),
         body: Consumer<AuthProvider>(
@@ -435,402 +415,284 @@ class _ProfileScreenState extends State<ProfileScreen> {
               return const Center(child: Text('No user data'));
             }
 
+            final hasNetworkImage = user.profilePictureUrl != null &&
+                user.profilePictureUrl!.isNotEmpty;
+            final documents = user.documents;
+
             return Form(
               key: _formKey,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Profile Picture with improved UI
                     Center(
                       child: Stack(
                         children: [
-                          // Profile picture with loading state
                           Container(
-                            decoration: BoxDecoration(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFFFF6B35),
-                                width: 3,
+                              gradient: LinearGradient(
+                                colors: [AppColors.primary, AppColors.lime],
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                      const Color(0xFFFF6B35).withOpacity(0.3),
-                                  blurRadius: 15,
-                                  offset: const Offset(0, 5),
+                            ),
+                            child: CircleAvatar(
+                              radius: 58,
+                              backgroundColor: AppColors.surface,
+                              child: CircleAvatar(
+                                key: ValueKey(_imageFile?.path ??
+                                    user.profilePictureUrl ??
+                                    'no-image'),
+                                radius: 54,
+                                backgroundColor: AppColors.primarySoft,
+                                backgroundImage: _imageFile != null
+                                    ? FileImage(_imageFile!) as ImageProvider
+                                    : (hasNetworkImage
+                                        ? NetworkImage(user.profilePictureUrl!)
+                                        : null),
+                                child: _imageFile == null && !hasNetworkImage
+                                    ? Text(
+                                        user.fullName.isNotEmpty
+                                            ? user.fullName[0].toUpperCase()
+                                            : 'U',
+                                        style: const TextStyle(
+                                          fontSize: 40,
+                                          color: AppColors.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          if (_isEditing)
+                            Positioned(
+                              bottom: 2,
+                              right: 2,
+                              child: Material(
+                                color: AppColors.primary,
+                                shape: const CircleBorder(
+                                  side: BorderSide(
+                                    color: AppColors.surface,
+                                    width: 3,
+                                  ),
+                                ),
+                                child: IconButton(
+                                  tooltip: 'Change profile picture',
+                                  icon: const Icon(
+                                    CupertinoIcons.camera_fill,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                  onPressed: _pickAndCropImage,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _section(
+                      'Personal details',
+                      [
+                        TextFormField(
+                          controller: _fullNameController,
+                          enabled: _isEditing,
+                          decoration: _fieldDecoration(
+                            'Full name',
+                            CupertinoIcons.person,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please enter your full name';
+                            }
+                            return null;
+                          },
+                        ),
+                        TextFormField(
+                          controller: _phoneController,
+                          enabled: _isEditing,
+                          keyboardType: TextInputType.phone,
+                          decoration: _fieldDecoration(
+                            'Phone number',
+                            CupertinoIcons.phone,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please enter your phone number';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
+                    ),
+                    _section(
+                      'About you',
+                      [
+                        TextFormField(
+                          controller: _bioController,
+                          enabled: _isEditing,
+                          maxLines: 3,
+                          decoration: _fieldDecoration(
+                            'Bio',
+                            CupertinoIcons.info,
+                            hint: 'Tell us about yourself...',
+                          ),
+                        ),
+                        TextFormField(
+                          controller: _skillsController,
+                          enabled: _isEditing,
+                          decoration: _fieldDecoration(
+                            'Skills',
+                            CupertinoIcons.star,
+                            hint: 'Customer service, Excel (comma separated)',
+                          ),
+                        ),
+                      ],
+                    ),
+                    _section(
+                      'Experience',
+                      [
+                        TextFormField(
+                          controller: _workExperienceController,
+                          enabled: _isEditing,
+                          maxLines: 4,
+                          decoration: _fieldDecoration(
+                            'Work experience',
+                            CupertinoIcons.briefcase,
+                            hint: 'Describe your work experience...',
+                          ),
+                        ),
+                        TextFormField(
+                          controller: _educationController,
+                          enabled: _isEditing,
+                          maxLines: 3,
+                          decoration: _fieldDecoration(
+                            'Education',
+                            CupertinoIcons.book,
+                            hint: 'Describe your education...',
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_isEditing ||
+                        (documents != null && documents.isNotEmpty))
+                      _section(
+                        'Documents',
+                        [
+                          if (_isEditing)
+                            Row(
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: _pickDocument,
+                                  icon: const Icon(
+                                    CupertinoIcons.cloud_upload,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Choose file'),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 44),
+                                    textStyle: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _documentName ?? 'CV or resume (PDF, JPG, PNG)',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                            child: CircleAvatar(
-                              key: ValueKey(_imageFile?.path ??
-                                  user.profilePictureUrl ??
-                                  'no-image'),
-                              radius: 60,
-                              backgroundColor: Colors.grey[200],
-                              backgroundImage: _imageFile != null
-                                  ? FileImage(_imageFile!) as ImageProvider
-                                  : (user.profilePictureUrl != null &&
-                                          user.profilePictureUrl!.isNotEmpty
-                                      ? NetworkImage(user.profilePictureUrl!)
-                                          as ImageProvider
-                                      : null),
-                              child: _imageFile == null &&
-                                      (user.profilePictureUrl == null ||
-                                          user.profilePictureUrl!.isEmpty)
-                                  ? Text(
-                                      user.fullName.isNotEmpty
-                                          ? user.fullName[0].toUpperCase()
-                                          : 'U',
-                                      style: const TextStyle(
-                                        fontSize: 40,
-                                        color: Color(0xFFFF6B35),
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                          ),
-
-                          // Edit button
-                          if (_isEditing)
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: gradient,
-                                  shape: BoxShape.circle,
-                                  border:
-                                      Border.all(color: Colors.white, width: 3),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFFFF6B35)
-                                          .withOpacity(0.5),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(Icons.camera_alt,
-                                      color: Colors.white, size: 22),
-                                  onPressed: _pickAndCropImage,
-                                  tooltip: 'Change profile picture',
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // Full Name
-                    TextFormField(
-                      controller: _fullNameController,
-                      enabled: _isEditing,
-                      decoration: InputDecoration(
-                        labelText: 'Full Name',
-                        prefixIcon: const Icon(Icons.person_outline),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: _isEditing ? Colors.white : Colors.grey[100],
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your full name';
-                        }
-                        return null;
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Phone Number
-                    TextFormField(
-                      controller: _phoneController,
-                      enabled: _isEditing,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: 'Phone Number',
-                        prefixIcon: const Icon(Icons.phone_outlined),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: _isEditing ? Colors.white : Colors.grey[100],
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your phone number';
-                        }
-                        return null;
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Bio
-                    TextFormField(
-                      controller: _bioController,
-                      enabled: _isEditing,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: 'Bio',
-                        hintText: 'Tell us about yourself...',
-                        prefixIcon: const Icon(Icons.info_outline),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: _isEditing ? Colors.white : Colors.grey[100],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Skills
-                    TextFormField(
-                      controller: _skillsController,
-                      enabled: _isEditing,
-                      decoration: InputDecoration(
-                        labelText: 'Skills',
-                        hintText: 'Flutter, Dart, Firebase (comma separated)',
-                        prefixIcon: const Icon(Icons.stars_outlined),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: _isEditing ? Colors.white : Colors.grey[100],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Work Experience
-                    TextFormField(
-                      controller: _workExperienceController,
-                      enabled: _isEditing,
-                      maxLines: 4,
-                      decoration: InputDecoration(
-                        labelText: 'Work Experience',
-                        hintText: 'Describe your work experience...',
-                        prefixIcon: const Icon(Icons.work_outline),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: _isEditing ? Colors.white : Colors.grey[100],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Education
-                    TextFormField(
-                      controller: _educationController,
-                      enabled: _isEditing,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        labelText: 'Education',
-                        hintText: 'Describe your education...',
-                        prefixIcon: const Icon(Icons.school_outlined),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: _isEditing ? Colors.white : Colors.grey[100],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Document Upload
-                    if (_isEditing)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Upload Document (CV/Resume)',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey[800],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  gradient: gradient,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                  ),
-                                  onPressed: _pickDocument,
-                                  icon: const Icon(Icons.upload_file),
-                                  label: const Text('Choose File'),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _documentName ?? 'No file selected',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                    const SizedBox(height: 24),
-
-                    // Uploaded Documents Section
-                    Consumer<AuthProvider>(
-                      builder: (context, authProvider, child) {
-                        final documents = authProvider.currentUser?.documents;
-                        if (documents == null || documents.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Uploaded Documents',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey[800],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
+                          if (documents != null)
                             ...documents.map((doc) {
                               final fileName = doc['name'] ?? 'Document';
                               final fileUrl = doc['url'] ?? '';
                               final uploadedAt = doc['uploadedAt'] ?? '';
 
-                              return Card(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                child: ListTile(
-                                  leading: Container(
-                                    padding: const EdgeInsets.all(8),
+                              return Row(
+                                children: [
+                                  Container(
+                                    width: 40,
+                                    height: 40,
                                     decoration: BoxDecoration(
-                                      color: Colors.orange.shade50,
-                                      borderRadius: BorderRadius.circular(8),
+                                      color: AppColors.primarySoft,
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: Icon(
-                                      Icons.insert_drive_file,
-                                      color: Colors.orange.shade700,
+                                    child: const Icon(
+                                      CupertinoIcons.doc_fill,
+                                      color: AppColors.primary,
+                                      size: 20,
                                     ),
                                   ),
-                                  title: Text(
-                                    fileName,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w500),
-                                  ),
-                                  subtitle: uploadedAt.isNotEmpty
-                                      ? Text(
-                                          'Uploaded: ${_formatDate(uploadedAt)}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey[600],
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          fileName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                        )
-                                      : null,
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.visibility),
-                                        color: Colors.blue,
-                                        onPressed: () => _viewDocument(fileUrl),
-                                        tooltip: 'View Document',
-                                      ),
-                                      if (_isEditing)
-                                        IconButton(
-                                          icon: const Icon(Icons.delete),
-                                          color: Colors.red,
-                                          onPressed: () => _deleteDocument(
-                                              fileUrl, fileName),
-                                          tooltip: 'Delete Document',
                                         ),
-                                    ],
+                                        if (uploadedAt.isNotEmpty)
+                                          Text(
+                                            'Uploaded ${_formatDate(uploadedAt)}',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                  IconButton(
+                                    tooltip: 'View document',
+                                    icon: const Icon(CupertinoIcons.eye),
+                                    color: AppColors.primary,
+                                    onPressed: () => _viewDocument(fileUrl),
+                                  ),
+                                  if (_isEditing)
+                                    IconButton(
+                                      tooltip: 'Delete document',
+                                      icon: const Icon(CupertinoIcons.trash),
+                                      color: AppColors.error,
+                                      onPressed: () =>
+                                          _deleteDocument(fileUrl, fileName),
+                                    ),
+                                ],
                               );
                             }),
-                          ],
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // Save Button with Gradient
-                    if (_isEditing)
-                      SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: gradient,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: _isSaving ? null : _saveProfile,
-                            child: _isSaving
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
-                                    ),
-                                  )
-                                : const Text(
-                                    'Save Changes',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                          ),
-                        ),
+                        ],
                       ),
-                    const SizedBox(height: 16),
-                    // Change Password Button
+                    const SizedBox(height: 8),
+                    if (_isEditing) ...[
+                      PrimaryButton(
+                        label: 'Save Changes',
+                        isLoading: _isSaving,
+                        onPressed: _saveProfile,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     SizedBox(
-                      width: double.infinity,
+                      height: 52,
                       child: OutlinedButton.icon(
                         onPressed: () {
                           showChangePasswordDialog(context);
                         },
-                        icon: const Icon(Icons.lock_outline),
+                        icon: const Icon(CupertinoIcons.lock, size: 20),
                         label: const Text('Change Password'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: const BorderSide(
-                              color: Color(0xFFFF6B35), width: 2),
-                          foregroundColor: const Color(0xFFFF6B35),
-                        ),
                       ),
                     ),
                   ],
@@ -838,6 +700,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _fieldDecoration(String label, IconData icon, {String? hint}) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(icon),
+      fillColor: _isEditing ? AppColors.surface : AppColors.background,
+    );
+  }
+
+  /// White card with a heading that groups related fields.
+  Widget _section(String title, List<Widget> children) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: BrandCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            for (final child in children) ...[
+              const SizedBox(height: 14),
+              child,
+            ],
+          ],
         ),
       ),
     );
