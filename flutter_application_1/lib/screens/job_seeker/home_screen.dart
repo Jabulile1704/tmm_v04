@@ -640,37 +640,38 @@ class _ApplicationsTabState extends State<_ApplicationsTab> {
   void _showWithdrawDialog(ApplicationModel application) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Withdraw application'),
         content: const Text(
           'Are you sure you want to withdraw this application? This action cannot be undone.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
-              Navigator.of(context).pop();
-              final applicationProvider = Provider.of<ApplicationProvider>(
-                context,
-                listen: false,
-              );
+              Navigator.of(dialogContext).pop();
+              // Read everything from the tab's context before awaiting,
+              // since the dialog's context is gone once it closes
+              final applicationProvider =
+                  Provider.of<ApplicationProvider>(context, listen: false);
+              final authProvider =
+                  Provider.of<AuthProvider>(context, listen: false);
+              final messenger = ScaffoldMessenger.of(context);
+
               final error = await applicationProvider.withdrawApplication(
                 application.id,
               );
-              if (error != null && mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
+              if (error != null) {
+                messenger.showSnackBar(
                   SnackBar(
                     content: Text(error),
                     backgroundColor: AppColors.error,
                   ),
                 );
-              } else {
-                // Refresh applications
-                final authProvider =
-                    Provider.of<AuthProvider>(context, listen: false);
+              } else if (authProvider.currentUser != null) {
                 applicationProvider
                     .fetchMyApplications(authProvider.currentUser!.id);
               }
