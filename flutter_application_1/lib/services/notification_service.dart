@@ -14,9 +14,14 @@ class NotificationService {
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
+  static bool _initialized = false;
 
   // Initialize notifications
   static Future<void> initialize() async {
+    // Listeners must only be registered once, even across sign-ins
+    if (_initialized) return;
+    _initialized = true;
+
     try {
       // Request permission
       final settings = await _messaging.requestPermission(

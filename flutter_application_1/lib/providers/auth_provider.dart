@@ -28,6 +28,9 @@ class AuthProvider with ChangeNotifier {
 
   void _onAuthStateChanged(User? user) async {
     if (user != null) {
+      // Ask for notification permission once someone is signed in,
+      // rather than blocking the first launch
+      NotificationService.initialize();
       await _loadUserData(user.uid);
     } else {
       _currentUser = null;

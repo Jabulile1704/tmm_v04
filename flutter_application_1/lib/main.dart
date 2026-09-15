@@ -22,7 +22,6 @@ import 'screens/job_seeker/profile_screen.dart';
 import 'screens/job_seeker/notifications_screen.dart';
 import 'screens/employer/post_job_screen.dart';
 import 'theme/app_theme.dart';
-import 'services/notification_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'firebase_options.dart';
 
@@ -41,8 +40,6 @@ void main() async {
     persistenceEnabled: true,
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
   );
-
-  await NotificationService.initialize();
 
   runApp(const JobSeekerApp());
 }
