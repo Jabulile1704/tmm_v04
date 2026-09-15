@@ -1,1 +1,37 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"tiro-mo-mangaung-4ed34","appId":"1:676264237837:android:2738e88d60a969faed6e44","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"tiro-mo-mangaung-4ed34","configurations":{"android":"1:676264237837:android:2738e88d60a969faed6e44","ios":"1:676264237837:ios:813bdaee19965b06ed6e44","macos":"1:676264237837:ios:813bdaee19965b06ed6e44","web":"1:676264237837:web:112f5d19011f8f3eed6e44","windows":"1:676264237837:web:7166b0c63193aca0ed6e44"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tiro-mo-mangaung-23d27",
+          "appId": "1:449651110923:android:a55fffd1d5ef890b3fc30e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "tiro-mo-mangaung-23d27",
+          "appId": "1:449651110923:ios:9cfe4b7174b39d283fc30e",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tiro-mo-mangaung-23d27",
+          "configurations": {
+            "android": "1:449651110923:android:a55fffd1d5ef890b3fc30e",
+            "ios": "1:449651110923:ios:9cfe4b7174b39d283fc30e"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}
