@@ -21,7 +21,7 @@ import 'screens/job_seeker/job_detail_screen.dart';
 import 'screens/job_seeker/profile_screen.dart';
 import 'screens/job_seeker/notifications_screen.dart';
 import 'screens/employer/post_job_screen.dart';
-import 'utils/app_colors.dart';
+import 'theme/app_theme.dart';
 import 'services/notification_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'firebase_options.dart';
@@ -61,30 +61,8 @@ class JobSeekerApp extends StatelessWidget {
       child: Consumer<AuthProvider>(
         builder: (context, authProvider, child) {
           return MaterialApp.router(
-            title: 'Job Seeker App',
-            theme: ThemeData(
-              primarySwatch: Colors.blue,
-              primaryColor: AppColors.primary,
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: AppColors.primary,
-                brightness: Brightness.light,
-              ),
-              appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                elevation: 0,
-              ),
-              elevatedButtonTheme: ElevatedButtonThemeData(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
+            title: 'Tiro Mo Mangaung',
+            theme: AppTheme.light,
             routerConfig: _createRouter(authProvider),
             debugShowCheckedModeBanner: false,
           );

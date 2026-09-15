@@ -1,24 +1,36 @@
 import 'package:flutter/material.dart';
 
+/// Mangaung Metro brand palette, sampled from the municipal logo.
 class AppColors {
-  static const Color primary = Color(0xFF4285F4);
-  static const Color secondary = Color(0xFF34A853);
-  static const Color accent = Color(0xFFEA4335);
-  static const Color background = Color(0xFFF8F9FA);
+  // Brand
+  static const Color primary = Color(0xFFF26F21); // Mangaung orange, deepened for contrast
+  static const Color primaryDark = Color(0xFFD35A12);
+  static const Color primaryLight = Color(0xFFF89235); // Logo orange
+  static const Color primarySoft = Color(0xFFFFF1E5);
+  static const Color lime = Color(0xFFCFD534); // Logo green
+  static const Color limeDark = Color(0xFF6F7D0B);
+  static const Color limeSoft = Color(0xFFF6F8DC);
+  static const Color charcoal = Color(0xFF1C1B1A); // Logo black
+
+  static const Color secondary = limeDark;
+  static const Color accent = Color(0xFFD93025);
+
+  // Surfaces and text
+  static const Color background = Color(0xFFF8F6F3);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF202124);
-  static const Color textSecondary = Color(0xFF5F6368);
-  static const Color divider = Color(0xFFE8EAED);
+  static const Color textPrimary = charcoal;
+  static const Color textSecondary = Color(0xFF6B6966);
+  static const Color textMuted = Color(0xFFA2A3A3);
+  static const Color divider = Color(0xFFECE8E3);
 
   // Status colors
-  static const Color success = Color(0xFF4CAF50);
-  static const Color warning = Color(0xFFFF9800);
-  static const Color error = Color(0xFFF44336);
-  static const Color info = Color(0xFF2196F3);
+  static const Color success = Color(0xFF5B8C1A);
+  static const Color warning = Color(0xFFF5A623);
+  static const Color error = Color(0xFFD93025);
+  static const Color info = Color(0xFF2F80ED);
 
-  static get primaryOrange => null;
-
-  static get lightOrange => null;
-
-  static get secondaryOrange => null;
+  // Aliases for screens that still use the old orange names
+  static const Color primaryOrange = primary;
+  static const Color secondaryOrange = primaryLight;
+  static const Color lightOrange = Color(0xFFFFB27A);
 }

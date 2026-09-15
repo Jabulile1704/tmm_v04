@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/app_colors.dart';
+import '../widgets/brand_widgets.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -13,70 +15,60 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  static const Color primaryOrange = Color(0xFFFF6B35);
-  static const Color secondaryOrange = Color(0xFFFF8C42);
-  static const Color lightOrange = Color(0xFFFFAA64);
-
   final List<OnboardingPage> _pages = [
     OnboardingPage(
       title: 'Find Your Dream Job',
       description:
-          'Browse thousands of job opportunities in Bloemfontein and surrounding areas',
+          'Browse job opportunities in Bloemfontein and surrounding areas',
       icon: Icons.work_outline,
-      color: primaryOrange,
+      color: AppColors.primary,
       imagePath: 'assets/images/onboarding1.png',
     ),
     OnboardingPage(
       title: 'Easy Application',
       description: 'Apply to multiple jobs with just a few taps',
-      icon: Icons.touch_app,
-      color: secondaryOrange,
+      icon: Icons.touch_app_outlined,
+      color: AppColors.limeDark,
       imagePath: 'assets/images/onboarding2.png',
     ),
     OnboardingPage(
       title: 'Track Applications',
-      description: 'Monitor your application status in real-time',
+      description: 'Monitor your application status in real time',
       icon: Icons.track_changes,
-      color: lightOrange,
+      color: AppColors.primaryDark,
       imagePath: 'assets/images/onboarding3.png',
     ),
   ];
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isLastPage = _currentPage == _pages.length - 1;
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFF3E0),
-              Color(0xFFFFE0B2),
-              Color(0xFFFFCC80),
-            ],
-          ),
-        ),
+      body: BrandBackground(
         child: SafeArea(
           child: Column(
             children: [
-              // Skip button
-              Align(
-                alignment: Alignment.topRight,
-                child: TextButton(
-                  onPressed: _completeOnboarding,
-                  child: const Text(
-                    'Skip',
-                    style: TextStyle(
-                      color: primaryOrange,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+                child: Row(
+                  children: [
+                    const BrandLogo(height: 36),
+                    const Spacer(),
+                    if (!isLastPage)
+                      TextButton(
+                        onPressed: _completeOnboarding,
+                        child: const Text('Skip'),
+                      ),
+                  ],
                 ),
               ),
-
-              // Page view
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -89,8 +81,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                 ),
               ),
-
-              // Page indicators
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
@@ -98,57 +88,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   (index) => _buildIndicator(index == _currentPage),
                 ),
               ),
-
-              const SizedBox(height: 32),
-
-              // Next/Get Started button
               Padding(
-                padding: const EdgeInsets.all(24),
-                child: Container(
-                  width: double.infinity,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [primaryOrange, secondaryOrange, lightOrange],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: primaryOrange.withOpacity(0.4),
-                        blurRadius: 15,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_currentPage == _pages.length - 1) {
-                        _completeOnboarding();
-                      } else {
-                        _pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      _currentPage == _pages.length - 1
-                          ? 'Get Started'
-                          : 'Next',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+                child: PrimaryButton(
+                  label: isLastPage ? 'Get Started' : 'Next',
+                  icon: Icons.arrow_forward,
+                  onPressed: () {
+                    if (isLastPage) {
+                      _completeOnboarding();
+                    } else {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
                 ),
               ),
             ],
@@ -159,56 +113,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildPage(OnboardingPage page) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Padding(
-      padding: const EdgeInsets.all(40),
+      padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Icon/Image
           Container(
             width: 200,
             height: 200,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [page.color, page.color.withOpacity(0.6)],
-              ),
+              color: page.color.withValues(alpha: 0.10),
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: page.color.withOpacity(0.3),
-                  blurRadius: 30,
-                  offset: const Offset(0, 15),
-                ),
-              ],
             ),
-            child: Icon(
-              page.icon,
-              size: 100,
-              color: Colors.white,
+            child: Center(
+              child: Container(
+                width: 132,
+                height: 132,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: page.color.withValues(alpha: 0.18),
+                      blurRadius: 30,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Icon(page.icon, size: 64, color: page.color),
+              ),
             ),
           ),
-
           const SizedBox(height: 48),
-
-          // Title
           Text(
             page.title,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: primaryOrange,
-            ),
+            style: textTheme.headlineMedium,
             textAlign: TextAlign.center,
           ),
-
-          const SizedBox(height: 16),
-
-          // Description
+          const SizedBox(height: 12),
           Text(
             page.description,
-            style: const TextStyle(
-              fontSize: 16,
-              color: Color(0xFF757575),
+            style: textTheme.bodyLarge?.copyWith(
+              color: AppColors.textSecondary,
               height: 1.5,
             ),
             textAlign: TextAlign.center,
@@ -222,15 +170,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: isActive ? 24 : 8,
+      width: isActive ? 28 : 8,
       height: 8,
       decoration: BoxDecoration(
-        gradient: isActive
-            ? const LinearGradient(
-                colors: [primaryOrange, secondaryOrange],
-              )
-            : null,
-        color: isActive ? null : Colors.grey[300],
+        color: isActive ? AppColors.primary : AppColors.divider,
         borderRadius: BorderRadius.circular(4),
       ),
     );

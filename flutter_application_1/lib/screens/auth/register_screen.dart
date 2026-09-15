@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
+import '../../utils/app_colors.dart';
+import '../../widgets/brand_widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -24,17 +26,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
   String _selectedUserType = 'job_seeker';
-
-  // Orange gradient colors
-  static const Color primaryOrange = Color(0xFFFF6B35);
-  static const Color secondaryOrange = Color(0xFFFF8C42);
-  static const Color lightOrange = Color(0xFFFFAA64);
- 
-
-  // Supporting colors
-  static const Color textSecondary = Color(0xFF757575);
-  static const Color divider = Color(0xFFE0E0E0);
-  static const Color errorColor = Color(0xFFF44336);
 
   @override
   void dispose() {
@@ -74,7 +65,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(error),
-            backgroundColor: errorColor,
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -83,175 +74,94 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isEmployer = _selectedUserType == 'employer';
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFF3E0), // Very light orange
-              Color(0xFFFFE0B2), // Light orange
-              Color(0xFFFFCC80), // Lighter orange
-            ],
-          ),
-        ),
+      body: BrandBackground(
         child: SafeArea(
           child: Column(
             children: [
-              // Custom AppBar with gradient back button
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(12, 8, 16, 0),
                 child: Row(
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            primaryOrange.withOpacity(0.2),
-                            secondaryOrange.withOpacity(0.1),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: IconButton(
-                        icon: ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [primaryOrange, secondaryOrange],
-                          ).createShader(bounds),
-                          child: const Icon(
-                            Icons.arrow_back,
-                            color: Colors.white,
-                          ),
-                        ),
-                        onPressed: () => context.go('/login'),
+                    IconButton(
+                      tooltip: 'Back to sign in',
+                      onPressed: () => context.go('/login'),
+                      icon: const Icon(Icons.arrow_back),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.surface,
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.divider),
                       ),
                     ),
+                    const Spacer(),
+                    const BrandLogo(height: 32),
                   ],
                 ),
               ),
-
-              // Scrollable content
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Title
-                      ShaderMask(
-                        shaderCallback: (bounds) => const LinearGradient(
-                          colors: [primaryOrange, secondaryOrange],
-                        ).createShader(bounds),
-                        child: Text(
-                          'Create Account',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                          textAlign: TextAlign.center,
-                        ),
+                      Text(
+                        'Create account',
+                        style: textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Join our platform to find your dream job',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              color: textSecondary,
-                            ),
+                        'Join Tiro Mo Mangaung to find or post jobs',
+                        style: textTheme.bodyLarge
+                            ?.copyWith(color: AppColors.textSecondary),
                         textAlign: TextAlign.center,
                       ),
-
-                      const SizedBox(height: 32),
-
-                      // User Type Selection
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: primaryOrange.withOpacity(0.3),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primaryOrange.withOpacity(0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            RadioListTile<String>(
-                              title: const Text(
-                                'Job Seeker',
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              subtitle:
-                                  const Text('Looking for job opportunities'),
-                              value: 'job_seeker',
-                              groupValue: _selectedUserType,
-                              activeColor: primaryOrange,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedUserType = value!;
-                                });
-                              },
-                            ),
-                            Divider(
-                              height: 1,
-                              color: divider,
-                              indent: 16,
-                              endIndent: 16,
-                            ),
-                            RadioListTile<String>(
-                              title: const Text(
-                                'Employer',
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              subtitle:
-                                  const Text('Looking to hire candidates'),
-                              value: 'employer',
-                              groupValue: _selectedUserType,
-                              activeColor: primaryOrange,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedUserType = value!;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: 28),
+                      Text(
+                        'I am a',
+                        style: textTheme.labelLarge
+                            ?.copyWith(color: AppColors.textSecondary),
                       ),
-
-                      const SizedBox(height: 24),
-
-                      // Registration Form
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primaryOrange.withOpacity(0.1),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _UserTypeOption(
+                              icon: Icons.person_search_outlined,
+                              title: 'Job Seeker',
+                              subtitle: 'Find work',
+                              selected: !isEmployer,
+                              onTap: () => setState(
+                                  () => _selectedUserType = 'job_seeker'),
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _UserTypeOption(
+                              icon: Icons.business_center_outlined,
+                              title: 'Employer',
+                              subtitle: 'Hire talent',
+                              selected: isEmployer,
+                              onTap: () => setState(
+                                  () => _selectedUserType = 'employer'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      BrandCard(
                         child: Form(
                           key: _formKey,
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Full Name
                               _buildTextField(
                                 controller: _fullNameController,
-                                labelText: 'Full Name',
-                                icon: Icons.person_outlined,
+                                labelText: 'Full name',
+                                icon: Icons.person_outline,
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
                                     return 'Please enter your full name';
@@ -259,13 +169,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   return null;
                                 },
                               ),
-
                               const SizedBox(height: 16),
-
-                              // Email
                               _buildTextField(
                                 controller: _emailController,
-                                labelText: 'Email Address',
+                                labelText: 'Email address',
                                 icon: Icons.email_outlined,
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (value) {
@@ -280,13 +187,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   return null;
                                 },
                               ),
-
                               const SizedBox(height: 16),
-
-                              // Phone Number
                               _buildTextField(
                                 controller: _phoneController,
-                                labelText: 'Phone Number',
+                                labelText: 'Phone number',
                                 icon: Icons.phone_outlined,
                                 keyboardType: TextInputType.phone,
                                 validator: (value) {
@@ -296,16 +200,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   return null;
                                 },
                               ),
-
-                              // Employer specific fields
-                              if (_selectedUserType == 'employer') ...[
-                                const SizedBox(height: 16),
+                              if (isEmployer) ...[
+                                const SizedBox(height: 24),
+                                Text(
+                                  'Company details',
+                                  style: textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 12),
                                 _buildTextField(
                                   controller: _companyNameController,
-                                  labelText: 'Company Name',
+                                  labelText: 'Company name',
                                   icon: Icons.business_outlined,
                                   validator: (value) {
-                                    if (_selectedUserType == 'employer' &&
+                                    if (isEmployer &&
                                         (value == null ||
                                             value.trim().isEmpty)) {
                                       return 'Please enter your company name';
@@ -316,10 +223,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 const SizedBox(height: 16),
                                 _buildTextField(
                                   controller: _registrationNumberController,
-                                  labelText: 'Registration Number',
+                                  labelText: 'Registration number',
                                   icon: Icons.numbers_outlined,
                                   validator: (value) {
-                                    if (_selectedUserType == 'employer' &&
+                                    if (isEmployer &&
                                         (value == null ||
                                             value.trim().isEmpty)) {
                                       return 'Please enter your registration number';
@@ -330,10 +237,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 const SizedBox(height: 16),
                                 _buildTextField(
                                   controller: _industryController,
-                                  labelText: 'Industry Type',
+                                  labelText: 'Industry type',
                                   icon: Icons.category_outlined,
                                   validator: (value) {
-                                    if (_selectedUserType == 'employer' &&
+                                    if (isEmployer &&
                                         (value == null ||
                                             value.trim().isEmpty)) {
                                       return 'Please enter your industry type';
@@ -341,28 +248,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     return null;
                                   },
                                 ),
+                                const SizedBox(height: 8),
                               ],
-
                               const SizedBox(height: 16),
-
-                              // Password
                               _buildTextField(
                                 controller: _passwordController,
                                 labelText: 'Password',
-                                icon: Icons.lock_outlined,
+                                icon: Icons.lock_outline,
                                 obscureText: !_isPasswordVisible,
                                 suffixIcon: IconButton(
+                                  tooltip: _isPasswordVisible
+                                      ? 'Hide password'
+                                      : 'Show password',
                                   icon: Icon(
                                     _isPasswordVisible
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                    color: textSecondary,
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
                                   ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _isPasswordVisible = !_isPasswordVisible;
-                                    });
-                                  },
+                                  onPressed: () => setState(() =>
+                                      _isPasswordVisible = !_isPasswordVisible),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -374,28 +278,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   return null;
                                 },
                               ),
-
                               const SizedBox(height: 16),
-
-                              // Confirm Password
                               _buildTextField(
                                 controller: _confirmPasswordController,
-                                labelText: 'Confirm Password',
-                                icon: Icons.lock_outlined,
+                                labelText: 'Confirm password',
+                                icon: Icons.lock_outline,
                                 obscureText: !_isConfirmPasswordVisible,
                                 suffixIcon: IconButton(
+                                  tooltip: _isConfirmPasswordVisible
+                                      ? 'Hide password'
+                                      : 'Show password',
                                   icon: Icon(
                                     _isConfirmPasswordVisible
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                    color: textSecondary,
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
                                   ),
-                                  onPressed: () {
-                                    setState(() {
+                                  onPressed: () => setState(() =>
                                       _isConfirmPasswordVisible =
-                                          !_isConfirmPasswordVisible;
-                                    });
-                                  },
+                                          !_isConfirmPasswordVisible),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -407,66 +307,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   return null;
                                 },
                               ),
-
                               const SizedBox(height: 24),
-
-                              // Register Button
                               Consumer<AuthProvider>(
                                 builder: (context, authProvider, child) {
-                                  return Container(
-                                    width: double.infinity,
-                                    height: 56,
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.centerLeft,
-                                        end: Alignment.centerRight,
-                                        colors: [
-                                          primaryOrange,
-                                          secondaryOrange,
-                                          lightOrange,
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: primaryOrange.withOpacity(0.4),
-                                          blurRadius: 15,
-                                          offset: const Offset(0, 8),
-                                        ),
-                                      ],
-                                    ),
-                                    child: ElevatedButton(
-                                      onPressed: authProvider.isLoading
-                                          ? null
-                                          : _handleRegister,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.transparent,
-                                        foregroundColor: Colors.white,
-                                        shadowColor: Colors.transparent,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                      ),
-                                      child: authProvider.isLoading
-                                          ? const SizedBox(
-                                              height: 20,
-                                              width: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                        Color>(Colors.white),
-                                              ),
-                                            )
-                                          : const Text(
-                                              'Create Account',
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                    ),
+                                  return PrimaryButton(
+                                    label: 'Create Account',
+                                    isLoading: authProvider.isLoading,
+                                    onPressed: _handleRegister,
                                   );
                                 },
                               ),
@@ -474,45 +321,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                       ),
-
-                      const SizedBox(height: 32),
-
-                      // Sign In Link
+                      const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "Already have an account? ",
-                            style: TextStyle(
-                              color: textSecondary,
-                              fontSize: 15,
-                            ),
+                            'Already have an account?',
+                            style: textTheme.bodyMedium
+                                ?.copyWith(color: AppColors.textSecondary),
                           ),
                           TextButton(
                             onPressed: () => context.go('/login'),
-                            style: TextButton.styleFrom(
-                              foregroundColor: primaryOrange,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                            ),
-                            child: ShaderMask(
-                              shaderCallback: (bounds) => const LinearGradient(
-                                colors: [primaryOrange, secondaryOrange],
-                              ).createShader(bounds),
-                              child: const Text(
-                                'Sign In',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ),
+                            child: const Text('Sign In'),
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -537,42 +360,96 @@ class _RegisterScreenState extends State<RegisterScreen> {
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscureText,
+      textInputAction: TextInputAction.next,
       decoration: InputDecoration(
         labelText: labelText,
-        labelStyle: const TextStyle(color: textSecondary),
-        prefixIcon: ShaderMask(
-          shaderCallback: (bounds) => const LinearGradient(
-            colors: [primaryOrange, secondaryOrange],
-          ).createShader(bounds),
-          child: Icon(
-            icon,
-            color: Colors.white,
-          ),
-        ),
+        prefixIcon: Icon(icon),
         suffixIcon: suffixIcon,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: divider),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: divider),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: primaryOrange,
-            width: 2,
-          ),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: errorColor),
-        ),
-        filled: true,
-        fillColor: const Color(0xFFFAFAFA),
       ),
       validator: validator,
+    );
+  }
+}
+
+/// Selectable card for choosing between job seeker and employer.
+class _UserTypeOption extends StatelessWidget {
+  const _UserTypeOption({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primarySoft : AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.divider,
+                width: selected ? 1.6 : 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 28,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                    Icon(
+                      selected ? Icons.check_circle : Icons.circle_outlined,
+                      size: 20,
+                      color: selected ? AppColors.primary : AppColors.divider,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
