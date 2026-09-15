@@ -105,6 +105,10 @@ class AuthProvider with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return e.message;
+    } on FirebaseException catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return e.message ?? 'Could not save your profile';
     } catch (e) {
       _isLoading = false;
       notifyListeners();
@@ -121,18 +125,23 @@ class AuthProvider with ChangeNotifier {
       _isLoading = true;
       notifyListeners();
 
-      await _auth.signInWithEmailAndPassword(
+      final credential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-      // Save FCM token after successful login
-      final token = await FirebaseMessaging.instance.getToken();
-      if (token != null && _auth.currentUser != null) {
-        await NotificationService.saveTokenToFirestore(
-          _auth.currentUser!.uid,
-          token,
-        );
+
+      // Load the profile before returning so the router can redirect.
+      // Without it the app would silently stay on the login screen.
+      await _loadUserData(credential.user!.uid);
+      if (_currentUser == null) {
+        await _auth.signOut();
+        return 'We could not load your profile. Check your connection, '
+            'or register again if this account was created before the '
+            'app moved to the new Firebase project.';
       }
+
+      // Best-effort: devices without push capability throw here
+      _saveFcmToken(credential.user!.uid);
 
       return null; // Success
     } on FirebaseAuthException catch (e) {
@@ -142,6 +151,19 @@ class AuthProvider with ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _saveFcmToken(String uid) async {
+    try {
+      final token = await FirebaseMessaging.instance
+          .getToken()
+          .timeout(const Duration(seconds: 10));
+      if (token != null) {
+        await NotificationService.saveTokenToFirestore(uid, token);
+      }
+    } catch (e) {
+      debugPrint('Skipping FCM token save: $e');
     }
   }
 
