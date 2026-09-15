@@ -24,10 +24,11 @@ import 'screens/employer/post_job_screen.dart';
 import 'utils/app_colors.dart';
 import 'services/notification_service.dart';
 import 'screens/onboarding_screen.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // SECURITY: Use debug provider only in debug mode, Play Integrity in production
   await FirebaseAppCheck.instance.activate(
