@@ -160,18 +160,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   Column(
                     children: [
                       Container(
-                        width: 80,
-                        height: 80,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              primaryOrange,
-                              secondaryOrange,
-                              lightOrange,
-                            ],
-                          ),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
@@ -181,10 +175,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.work,
-                          color: Colors.white,
-                          size: 40,
+                        child: Image.asset(
+                          'assets/images/mangaung_logo.png',
+                          height: 110,
+                          fit: BoxFit.contain,
                         ),
                       ),
                       const SizedBox(height: 24),
