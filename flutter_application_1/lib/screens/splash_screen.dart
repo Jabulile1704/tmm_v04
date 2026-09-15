@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +10,7 @@ import '../providers/auth_provider.dart';
 import '../utils/app_colors.dart';
 
 /// Animated "Horizon sweep" splash: brand arcs sweep across while the
-/// Mangaung logo glides up, then the app moves on to the right screen.
+/// Mangaung logo glides up to a matching chime, then the app moves on.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -23,8 +24,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2600),
+    duration: const Duration(milliseconds: 3800),
   );
+
+  final AudioPlayer _chime = AudioPlayer();
+  late final Future<void> _chimeReady = _prepareChime();
 
   late final Animation<double> _arc1 =
       _interval(0.00, 0.45, const Cubic(0.6, 0, 0.2, 1));
@@ -48,6 +52,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
+    _chimeReady; // Start loading the chime right away
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -59,8 +64,34 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
+    _chime.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  /// Loads the splash chime ahead of time so it starts in sync with the arcs.
+  Future<void> _prepareChime() async {
+    try {
+      // Respects the silent switch and mixes with music already playing
+      await _chime.setAudioContext(
+        AudioContextConfig(respectSilence: true).build(),
+      );
+      await _chime.setReleaseMode(ReleaseMode.stop);
+      await _chime.setSource(AssetSource('sounds/splash_chime.m4a'));
+    } catch (e) {
+      debugPrint('Splash chime unavailable: $e');
+    }
+  }
+
+  Future<void> _playChime() async {
+    try {
+      await _chimeReady;
+      if (!mounted) return;
+      await _chime.setVolume(0.8);
+      await _chime.resume();
+    } catch (e) {
+      debugPrint('Could not play splash chime: $e');
+    }
   }
 
   Future<void> _start() async {
@@ -72,6 +103,7 @@ class _SplashScreenState extends State<SplashScreen>
     }
 
     final authProvider = context.read<AuthProvider>();
+    _playChime();
     await Future.wait([
       _controller.forward(),
       _waitForAuth(authProvider),

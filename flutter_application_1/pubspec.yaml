@@ -46,6 +46,7 @@ dependencies:
   extended_image_library: ^5.0.1 # Needed for Dart-based cropping
   flutter_local_notifications: ^16.3.0 # Local notifications
   share_plus: ^7.2.1 # Share jobs feature
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -74,4 +75,5 @@ flutter:
           weight: 700
   assets:
     - assets/images/
+    - assets/sounds/
     - assets/icons/
