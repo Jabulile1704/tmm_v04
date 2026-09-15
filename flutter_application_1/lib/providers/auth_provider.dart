@@ -12,10 +12,15 @@ class AuthProvider with ChangeNotifier {
   UserModel? _currentUser;
   bool _isLoading = false;
   bool _isLoadingUserData = false;
+  bool _authResolved = false;
 
   UserModel? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   bool get isLoadingUserData => _isLoadingUserData;
+
+  /// True once Firebase has reported the initial sign-in state and any
+  /// signed-in user's profile has been loaded.
+  bool get authResolved => _authResolved;
   bool get isAuthenticated => _currentUser != null;
   String? get userType => _currentUser?.userType;
 
@@ -34,8 +39,9 @@ class AuthProvider with ChangeNotifier {
       await _loadUserData(user.uid);
     } else {
       _currentUser = null;
-      notifyListeners();
     }
+    _authResolved = true;
+    notifyListeners();
   }
 
   Future<void> _loadUserData(String uid) async {

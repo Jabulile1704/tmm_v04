@@ -23,6 +23,7 @@ import 'screens/job_seeker/notifications_screen.dart';
 import 'screens/employer/post_job_screen.dart';
 import 'theme/app_theme.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/splash_screen.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -55,24 +56,47 @@ class JobSeekerApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => JobProvider()),
         ChangeNotifierProvider(create: (_) => ApplicationProvider()),
       ],
-      child: Consumer<AuthProvider>(
-        builder: (context, authProvider, child) {
-          return MaterialApp.router(
-            title: 'Tiro Mo Mangaung',
-            theme: AppTheme.light,
-            routerConfig: _createRouter(authProvider),
-            debugShowCheckedModeBanner: false,
-          );
-        },
-      ),
+      child: const _AppRouter(),
+    );
+  }
+}
+
+class _AppRouter extends StatefulWidget {
+  const _AppRouter();
+
+  @override
+  State<_AppRouter> createState() => _AppRouterState();
+}
+
+class _AppRouterState extends State<_AppRouter> {
+  // Build the router once; recreating it on every auth change would reset
+  // navigation back to the initial route
+  late final GoRouter _router = _createRouter(context.read<AuthProvider>());
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'Tiro Mo Mangaung',
+      theme: AppTheme.light,
+      routerConfig: _router,
+      debugShowCheckedModeBanner: false,
     );
   }
 
   GoRouter _createRouter(AuthProvider authProvider) {
     return GoRouter(
-      initialLocation: '/login',
+      initialLocation: '/splash',
       refreshListenable: authProvider,
       redirect: (context, state) async {
+        // The splash screen decides where to go once it has finished
+        if (state.matchedLocation == '/splash') return null;
+
         final prefs = await SharedPreferences.getInstance();
         final onboardingComplete =
             prefs.getBool('onboarding_complete') ?? false;
@@ -117,6 +141,10 @@ class JobSeekerApp extends StatelessWidget {
         return null;
       },
       routes: [
+        GoRoute(
+          path: '/splash',
+          builder: (context, state) => const SplashScreen(),
+        ),
         GoRoute(
           path: '/onboarding',
           builder: (context, state) => const OnboardingScreen(),
